@@ -12,7 +12,7 @@ import ContactSection from "@/modules/contact/ContactSection";
 
 export default function HomePage() {
   return (
-    <div className="min-h-screen flex flex-col bg-[#06080e] text-zinc-100 selection:bg-blue-600/30 selection:text-white">
+    <div className="min-h-screen flex flex-col bg-[#000000] text-zinc-100 selection:bg-sky-500/25 selection:text-white">
       {/* Sticky Top Navigation */}
       <Navbar />
 

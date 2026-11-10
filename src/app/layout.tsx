@@ -123,7 +123,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
-      <body className="min-h-full flex flex-col bg-[#06080e] text-[#f8fafc] font-sans antialiased selection:bg-blue-600/30 selection:text-white">
+      <body className="min-h-full flex flex-col bg-[#000000] text-[#f4f4f5] font-sans antialiased selection:bg-sky-500/25 selection:text-white">
         <SmoothScroll>{children}</SmoothScroll>
       </body>
     </html>

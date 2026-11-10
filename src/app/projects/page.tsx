@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function ProjectsPage() {
   return (
-    <div className="min-h-screen flex flex-col bg-[#06080e] text-zinc-100">
+    <div className="min-h-screen flex flex-col bg-[#000000] text-zinc-100">
       <Navbar />
       <main className="flex-1 pt-24 pb-16">
         <ProjectsSection />
@@ -20,3 +20,4 @@ export default function ProjectsPage() {
     </div>
   );
 }
+

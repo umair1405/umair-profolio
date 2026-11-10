@@ -472,3 +472,4 @@ export const certificationsData: CertificationItem[] = [
     badgeName: "AWS Cloud Foundations",
   },
 ];
+
