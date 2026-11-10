@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import Link from "next/link";
 import { personalInfo, navigationItems } from "@/config/portfolio";
 import { Menu, X, FileDown, ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -49,27 +48,6 @@ export default function Navbar() {
             isScrolled ? "scale-[0.98] border-white/[0.16] shadow-cyan-500/[0.03]" : ""
           )}
         >
-          {/* Logo / Monogram */}
-          <Link
-            href="/#hero"
-            className="flex items-center gap-2.5 pl-1.5 pr-2 py-1 group"
-          >
-            <div className="relative flex items-center justify-center w-8 h-8 rounded-full bg-zinc-900 border border-white/[0.15] group-hover:border-white/[0.35] transition-colors">
-              <span className="font-mono font-bold text-xs text-white tracking-wider">
-                UA
-              </span>
-              <span className="absolute -top-0.5 -right-0.5 flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-              </span>
-            </div>
-            <div className="hidden lg:flex flex-col">
-              <span className="font-semibold text-xs text-zinc-100 group-hover:text-white transition-colors tracking-tight">
-                {personalInfo.name}
-              </span>
-            </div>
-          </Link>
-
           {/* Desktop Nav Items with Fluid Sliding Indicator */}
           <nav className="hidden md:flex items-center gap-0.5">
             {navigationItems.map((item) => {
