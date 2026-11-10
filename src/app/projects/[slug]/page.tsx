@@ -17,6 +17,8 @@ import {
 import { GithubIcon } from "@/components/common/Icons";
 import type { Metadata } from "next";
 
+export const instant = false;
+
 export async function generateStaticParams() {
   return projectsData.map((project) => ({
     slug: project.slug,
