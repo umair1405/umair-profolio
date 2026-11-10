@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import SmoothScroll from "@/components/common/SmoothScroll";
+import { CommandMenu } from "@/components/common/CommandMenu";
+import { ThemeProvider } from "@/components/common/ThemeProvider";
 import { personalInfo } from "@/config/portfolio";
 
 const geistSans = Geist({
@@ -115,7 +117,8 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased dark`}
+      suppressHydrationWarning
+      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <head>
         <script
@@ -123,8 +126,18 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
-      <body className="min-h-full flex flex-col bg-[#000000] text-[#f4f4f5] font-sans antialiased selection:bg-sky-500/25 selection:text-white">
-        <SmoothScroll>{children}</SmoothScroll>
+      <body className="min-h-full flex flex-col font-sans antialiased">
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="dark"
+          enableSystem
+          disableTransitionOnChange
+        >
+          <SmoothScroll>
+            {children}
+            <CommandMenu />
+          </SmoothScroll>
+        </ThemeProvider>
       </body>
     </html>
   );

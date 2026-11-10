@@ -6,6 +6,7 @@ import { personalInfo, navigationItems } from "@/config/portfolio";
 import { Menu, X, FileDown, ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
+import { ThemeToggle } from "@/components/common/ThemeToggle";
 
 export default function Navbar() {
   const [activeSection, setActiveSection] = useState("hero");
@@ -110,6 +111,9 @@ export default function Navbar() {
 
           {/* Right Action Buttons */}
           <div className="flex items-center gap-2">
+            {/* Light/Dark Theme Switcher */}
+            <ThemeToggle />
+
             <a
               href={personalInfo.resumePath}
               target="_blank"
@@ -162,7 +166,10 @@ export default function Navbar() {
                   {item.label}
                 </a>
               ))}
-              <div className="pt-3 border-t border-white/[0.08] flex gap-2">
+              <div className="pt-3 border-t border-white/[0.08] flex items-center gap-2">
+                <div className="px-1">
+                  <ThemeToggle />
+                </div>
                 <a
                   href={personalInfo.resumePath}
                   target="_blank"
