@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0a0f1d"/>
+      <stop offset="50%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e1b4b"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <rect x="40" y="40" width="720" height="420" rx="16" fill="#030712" stroke="rgba(255,255,255,0.08)" stroke-width="2"/>
+  <circle cx="70" cy="70" r="6" fill="#ef4444"/>
+  <circle cx="90" cy="70" r="6" fill="#f59e0b"/>
+  <circle cx="110" cy="70" r="6" fill="#10b981"/>
+  <line x1="40" y1="95" x2="760" y2="95" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+  <rect x="70" y="130" width="160" height="26" rx="6" fill="rgba(59,130,246,0.15)" stroke="rgba(59,130,246,0.3)"/>
+  <text x="80" y="147" fill="#60a5fa" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="600">FULL STACK ARCHITECTURE</text>
+  <text x="70" y="210" fill="#ffffff" font-family="system-ui, -apple-system, sans-serif" font-size="28" font-weight="bold">Gym Management System</text>
+  <text x="70" y="245" fill="#94a3b8" font-family="system-ui, -apple-system, sans-serif" font-size="15">React.js • Node.js • MongoDB • Attendance & Subscriptions</text>
+  <rect x="70" y="295" width="140" height="36" rx="8" fill="#2563eb"/>
+  <text x="95" y="318" fill="#ffffff" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="600">Production Tested</text>
+  <rect x="225" y="295" width="140" height="36" rx="8" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.1)"/>
+  <text x="245" y="318" fill="#cbd5e1" font-family="system-ui, -apple-system, sans-serif" font-size="12">API &amp; Database</text>
+</svg>
