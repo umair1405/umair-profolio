@@ -33,8 +33,8 @@ export const personalInfo: PersonalInfo = {
   // Replace these placeholders with your actual contact handles
   email: "umairansari.dev@example.com", // EDITABLE: Set your real email address
   phone: "+91 98765 43210", // EDITABLE: Set your phone number or leave blank if private
-  github: "https://github.com/", // EDITABLE: e.g. https://github.com/your-username
-  githubUsername: "umair-ansari", // EDITABLE: Your GitHub username
+  github: "https://github.com/umair1405",
+  githubUsername: "umair1405",
   linkedin: "https://linkedin.com/in/", // EDITABLE: e.g. https://linkedin.com/in/your-profile
   resumePath: "/resume/Mohd_Umair_Anwar_Ansari_Resume.pdf",
   profileImage: "/images/profile.jpg",
