@@ -4,6 +4,8 @@ import "./globals.css";
 import SmoothScroll from "@/components/common/SmoothScroll";
 import { CommandMenu } from "@/components/common/CommandMenu";
 import { ThemeProvider } from "@/components/common/ThemeProvider";
+import { ScrollProgress } from "@/components/animations/ScrollProgress";
+import { CursorGlow } from "@/components/animations/CursorGlow";
 import { personalInfo } from "@/config/portfolio";
 
 const geistSans = Geist({
@@ -134,6 +136,8 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
+          <ScrollProgress />
+          <CursorGlow />
           <SmoothScroll>
             {children}
             <CommandMenu />

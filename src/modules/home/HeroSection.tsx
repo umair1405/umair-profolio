@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "@/components/common/Icons";
 import { motion, AnimatePresence } from "framer-motion";
+import { ParticleCanvas } from "@/components/animations/ParticleCanvas";
 
 export default function HeroSection() {
   const [roleIndex, setRoleIndex] = useState(0);
@@ -45,6 +46,9 @@ export default function HeroSection() {
     >
       {/* Background micro grid */}
       <div className="absolute inset-0 bg-grid-subtle pointer-events-none" />
+
+      {/* Interactive Constellation Particle Canvas */}
+      <ParticleCanvas />
 
       {/* Atmospheric ambient lighting */}
       <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[42rem] h-[24rem] bg-sky-500/[0.07] blur-[120px] pointer-events-none rounded-full" />
@@ -143,27 +147,33 @@ export default function HeroSection() {
               transition={{ duration: 0.6, delay: 0.4 }}
               className="pt-2 flex flex-wrap items-center justify-center lg:justify-start gap-3"
             >
-              <a
+              <motion.a
                 href="#projects"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-xs sm:text-sm font-semibold text-black bg-white hover:bg-zinc-200 active:scale-95 transition-all duration-200 shadow-md group"
+                whileHover={{ scale: 1.04, y: -1 }}
+                whileTap={{ scale: 0.98 }}
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-xs sm:text-sm font-semibold text-black bg-white hover:bg-zinc-200 transition-all duration-200 shadow-md group cursor-pointer"
               >
                 <span>Explore Featured Projects</span>
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-              </a>
+              </motion.a>
 
-              <a
+              <motion.a
                 href={personalInfo.resumePath}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-full text-xs sm:text-sm font-medium text-zinc-300 bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.12] hover:text-white transition-all duration-200"
+                whileHover={{ scale: 1.03, y: -1 }}
+                whileTap={{ scale: 0.98 }}
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-full text-xs sm:text-sm font-medium text-zinc-300 bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.12] hover:text-white transition-all duration-200 cursor-pointer"
               >
                 <FileDown className="w-4 h-4 text-sky-400" />
                 <span>Resume</span>
-              </a>
+              </motion.a>
 
               {/* Quick Copy Email Button */}
-              <button
+              <motion.button
                 onClick={copyEmail}
+                whileHover={{ scale: 1.03 }}
+                whileTap={{ scale: 0.98 }}
                 className="inline-flex items-center gap-2 px-4 py-3 rounded-full text-xs sm:text-sm font-mono text-zinc-400 hover:text-zinc-200 bg-transparent hover:bg-white/[0.04] border border-transparent hover:border-white/[0.08] transition-all cursor-pointer"
                 title="Copy email address"
               >
@@ -178,7 +188,7 @@ export default function HeroSection() {
                     <span>Copy Email</span>
                   </>
                 )}
-              </button>
+              </motion.button>
             </motion.div>
 
             {/* Social Profile links */}

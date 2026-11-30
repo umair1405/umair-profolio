@@ -9,16 +9,22 @@ import ProjectsSection from "@/modules/home/ProjectsSection";
 import EducationSection from "@/modules/home/EducationSection";
 import GithubSection from "@/modules/home/GithubSection";
 import ContactSection from "@/modules/contact/ContactSection";
+import { TechMarquee } from "@/components/animations/TechMarquee";
+import { AnimatedBackground } from "@/components/animations/AnimatedBackground";
 
 export default function HomePage() {
   return (
-    <div className="min-h-screen flex flex-col bg-[#000000] text-zinc-100 selection:bg-sky-500/25 selection:text-white">
+    <div className="relative min-h-screen flex flex-col bg-[#000000] text-zinc-100 selection:bg-sky-500/25 selection:text-white overflow-x-hidden">
+      {/* Ambient Drifting Background Gradients */}
+      <AnimatedBackground />
+
       {/* Sticky Top Navigation */}
       <Navbar />
 
       {/* Main Sections */}
       <main className="flex-1">
         <HeroSection />
+        <TechMarquee />
         <HighlightsSection />
         <AboutSection />
         <SkillsSection />

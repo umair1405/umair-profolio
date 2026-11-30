@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "@/components/common/Icons";
 import { SpotlightCard } from "@/components/ui/SpotlightCard";
+import { motion } from "framer-motion";
 
 const formSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters."),
@@ -82,7 +83,13 @@ export default function ContactSection() {
     <section id="contact" className="relative py-28 bg-[#000000] border-t border-white/[0.08]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-16 space-y-3">
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-80px" }}
+          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+          className="text-center max-w-3xl mx-auto mb-16 space-y-3"
+        >
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.04] border border-white/[0.1] text-xs font-mono text-zinc-300">
             <Mail className="w-3.5 h-3.5 text-sky-400" />
             <span>LET&apos;S CONNECT</span>
@@ -93,11 +100,17 @@ export default function ContactSection() {
           <p className="text-sm sm:text-base text-zinc-400 leading-relaxed">
             Whether you want to discuss full-time roles, software architecture, or engineering collaboration, feel free to reach out.
           </p>
-        </div>
+        </motion.div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Direct Channels */}
-          <div className="lg:col-span-5 space-y-5">
+          <motion.div
+            initial={{ opacity: 0, x: -24 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true, margin: "-50px" }}
+            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+            className="lg:col-span-5 space-y-5"
+          >
             <SpotlightCard className="p-6 sm:p-7 bg-zinc-950/80 border border-white/[0.1] space-y-5">
               <h3 className="text-lg font-bold text-white tracking-tight">
                 Direct Contact
@@ -106,7 +119,10 @@ export default function ContactSection() {
               <div className="space-y-3.5">
                 {/* Email with copy */}
                 {personalInfo.email && (
-                  <div className="flex items-center justify-between p-3.5 rounded-xl bg-white/[0.02] border border-white/[0.06]">
+                  <motion.div
+                    whileHover={{ scale: 1.01 }}
+                    className="flex items-center justify-between p-3.5 rounded-xl bg-white/[0.02] border border-white/[0.06] transition-colors hover:border-white/[0.15]"
+                  >
                     <div className="flex items-center gap-3 overflow-hidden">
                       <div className="p-2 rounded-lg bg-white/[0.04] text-sky-400 shrink-0">
                         <Mail className="w-4 h-4" />
@@ -132,7 +148,7 @@ export default function ContactSection() {
                         <Copy className="w-4 h-4" />
                       )}
                     </button>
-                  </div>
+                  </motion.div>
                 )}
 
                 {/* Location */}
@@ -171,35 +187,45 @@ export default function ContactSection() {
                 </h4>
                 <div className="grid grid-cols-2 gap-3">
                   {personalInfo.linkedin && (
-                    <a
+                    <motion.a
                       href={personalInfo.linkedin}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.07] text-xs font-medium text-zinc-300 hover:text-white transition-all group"
+                      whileHover={{ scale: 1.04, y: -1 }}
+                      whileTap={{ scale: 0.98 }}
+                      className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.07] text-xs font-medium text-zinc-300 hover:text-white transition-all group cursor-pointer"
                     >
                       <LinkedinIcon className="w-4 h-4 text-sky-400" />
                       <span>LinkedIn</span>
-                    </a>
+                    </motion.a>
                   )}
 
                   {personalInfo.github && (
-                    <a
+                    <motion.a
                       href={personalInfo.github}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.07] text-xs font-medium text-zinc-300 hover:text-white transition-all group"
+                      whileHover={{ scale: 1.04, y: -1 }}
+                      whileTap={{ scale: 0.98 }}
+                      className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.07] text-xs font-medium text-zinc-300 hover:text-white transition-all group cursor-pointer"
                     >
                       <GithubIcon className="w-4 h-4 text-white" />
                       <span>GitHub</span>
-                    </a>
+                    </motion.a>
                   )}
                 </div>
               </div>
             </SpotlightCard>
-          </div>
+          </motion.div>
 
           {/* Contact Form */}
-          <div className="lg:col-span-7">
+          <motion.div
+            initial={{ opacity: 0, x: 24 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true, margin: "-50px" }}
+            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+            className="lg:col-span-7"
+          >
             <SpotlightCard className="p-6 sm:p-8 bg-zinc-950/80 border border-white/[0.1] shadow-2xl">
               <h3 className="text-xl font-bold text-white tracking-tight mb-2">
                 Send a Direct Message
@@ -209,17 +235,25 @@ export default function ContactSection() {
               </p>
 
               {status === "success" && (
-                <div className="mb-6 p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 flex items-start gap-3">
+                <motion.div
+                  initial={{ opacity: 0, y: -8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="mb-6 p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 flex items-start gap-3"
+                >
                   <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5" />
                   <p className="text-sm leading-relaxed">{responseMsg}</p>
-                </div>
+                </motion.div>
               )}
 
               {status === "error" && (
-                <div className="mb-6 p-4 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 flex items-start gap-3">
+                <motion.div
+                  initial={{ opacity: 0, y: -8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="mb-6 p-4 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 flex items-start gap-3"
+                >
                   <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
                   <p className="text-sm leading-relaxed">{responseMsg}</p>
-                </div>
+                </motion.div>
               )}
 
               <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
@@ -287,11 +321,13 @@ export default function ContactSection() {
                   )}
                 </div>
 
-                {/* Submit button */}
-                <button
+                {/* Submit button with spring physics */}
+                <motion.button
                   type="submit"
                   disabled={status === "loading"}
-                  className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-xs sm:text-sm font-semibold text-black bg-white hover:bg-zinc-200 active:scale-[0.99] disabled:opacity-50 transition-all duration-200 cursor-pointer shadow-md"
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                  className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-xs sm:text-sm font-semibold text-black bg-white hover:bg-zinc-200 disabled:opacity-50 transition-all duration-200 cursor-pointer shadow-md"
                 >
                   {status === "loading" ? (
                     <>
@@ -304,10 +340,10 @@ export default function ContactSection() {
                       <span>Send Direct Message</span>
                     </>
                   )}
-                </button>
+                </motion.button>
               </form>
             </SpotlightCard>
-          </div>
+          </motion.div>
         </div>
       </div>
     </section>

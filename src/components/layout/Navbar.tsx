@@ -41,7 +41,10 @@ export default function Navbar() {
     <>
       {/* Floating Centered Desktop Island Dock */}
       <header className="fixed top-5 left-0 right-0 z-50 flex justify-center px-4 pointer-events-none">
-        <div
+        <motion.div
+          initial={{ y: -30, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
           className={cn(
             "pointer-events-auto flex items-center justify-between gap-3 sm:gap-6 px-3 sm:px-4 py-2 rounded-full transition-all duration-300",
             "bg-black/80 backdrop-blur-2xl border border-white/[0.12] shadow-[0_12px_40px_-10px_rgba(0,0,0,0.9)]",
@@ -120,7 +123,7 @@ export default function Navbar() {
               {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
             </button>
           </div>
-        </div>
+        </motion.div>
       </header>
 
       {/* Mobile Menu Overlay */}
