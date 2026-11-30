@@ -43,7 +43,7 @@ export default function SkillsSection() {
   };
 
   return (
-    <section id="skills" className="relative py-28 bg-[#000000] border-t border-white/[0.08]">
+    <section id="skills" className="relative py-28 bg-transparent border-t border-white/[0.08]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}
         <motion.div

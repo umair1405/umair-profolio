@@ -33,10 +33,10 @@ const techItems = [
 
 export function TechMarquee() {
   return (
-    <div className="relative w-full py-7 overflow-hidden border-y border-white/[0.08] bg-black/60 backdrop-blur-md">
+    <div className="relative w-full py-7 overflow-hidden border-y border-white/[0.08] bg-black/20 backdrop-blur-[2px]">
       {/* Subtle edge fades */}
-      <div className="pointer-events-none absolute left-0 top-0 bottom-0 w-24 md:w-40 bg-gradient-to-r from-black to-transparent z-10" />
-      <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-24 md:w-40 bg-gradient-to-l from-black to-transparent z-10" />
+      <div className="pointer-events-none absolute left-0 top-0 bottom-0 w-24 md:w-40 bg-gradient-to-r from-black/80 to-transparent z-10" />
+      <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-24 md:w-40 bg-gradient-to-l from-black/80 to-transparent z-10" />
 
       <div className="flex select-none">
         <motion.div

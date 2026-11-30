@@ -7,7 +7,7 @@ import { motion } from "framer-motion";
 
 export default function ExperienceSection() {
   return (
-    <section id="experience" className="relative py-28 bg-[#000000] border-t border-white/[0.08] overflow-hidden">
+    <section id="experience" className="relative py-28 bg-transparent border-t border-white/[0.08] overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}
         <motion.div

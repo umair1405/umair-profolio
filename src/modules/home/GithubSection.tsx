@@ -26,7 +26,7 @@ export default function GithubSection() {
   ];
 
   return (
-    <section className="relative py-20 bg-[#000000] border-t border-white/[0.08]">
+    <section className="relative py-20 bg-transparent border-t border-white/[0.08]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <motion.div
           initial={{ opacity: 0, y: 24 }}

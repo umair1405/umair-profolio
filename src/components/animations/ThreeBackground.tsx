@@ -203,13 +203,22 @@ export function ThreeBackground() {
 
     window.addEventListener("resize", onResize, { passive: true });
 
-    // 8. Continuous Realistic Simulation Loop (60 FPS)
+    // 8. Continuous Realistic Simulation Loop (60 FPS) with Scroll Integration
     let animId: number;
-    const clock = new THREE.Clock();
+    const startTime = performance.now();
+    let scrollY = 0;
+
+    const onScroll = () => {
+      scrollY = window.scrollY;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
 
     const animate = () => {
       animId = requestAnimationFrame(animate);
-      const time = clock.getElapsedTime();
+      const time = (performance.now() - startTime) * 0.001;
+
+      // Calculate scroll progress factor
+      const scrollFactor = scrollY * 0.004;
 
       // Multi-Harmonic Fluid Swell Equation
       const posArr = posAttr.array as Float32Array;
@@ -219,10 +228,10 @@ export function ThreeBackground() {
         const v = initialPositions[i * 3 + 1];
         const w = initialPositions[i * 3 + 2];
 
-        // Multi-layered ocean wave swell
-        const wave1 = Math.sin(u * 0.32 + time * 1.5) * 1.2;
-        const wave2 = Math.cos(w * 0.28 + time * 1.3) * 1.0;
-        const wave3 = Math.sin((u + w) * 0.22 + time * 1.8) * 0.7;
+        // Multi-layered ocean wave swell modulated by scroll
+        const wave1 = Math.sin(u * 0.32 + time * 1.5 + scrollFactor) * 1.25;
+        const wave2 = Math.cos(w * 0.28 + time * 1.3) * 1.05;
+        const wave3 = Math.sin((u + w) * 0.22 + time * 1.8) * 0.75;
 
         // Dynamic mouse wake ripple
         const dx = u - mouse.worldX;
@@ -254,9 +263,10 @@ export function ThreeBackground() {
       }
       mistGeo.attributes.position.needsUpdate = true;
 
-      // Camera inertia damping
+      // Camera inertia damping with gentle scroll parallax
+      const targetYOffset = Math.sin(scrollFactor * 0.5) * 2;
       targetCameraX += (mouse.x * 2.8 - targetCameraX) * 0.04;
-      targetCameraY += (9 + mouse.y * 1.6 - targetCameraY) * 0.04;
+      targetCameraY += (9 + mouse.y * 1.6 + targetYOffset - targetCameraY) * 0.04;
 
       camera.position.x = targetCameraX;
       camera.position.y = targetCameraY;
@@ -270,6 +280,7 @@ export function ThreeBackground() {
     return () => {
       cancelAnimationFrame(animId);
       observer.disconnect();
+      window.removeEventListener("scroll", onScroll);
       window.removeEventListener("mousemove", onMouseMove);
       window.removeEventListener("resize", onResize);
       if (container.contains(renderer.domElement)) {
