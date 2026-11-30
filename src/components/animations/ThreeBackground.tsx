@@ -25,8 +25,8 @@ export function ThreeBackground() {
       1000
     );
 
-    // Initial camera position (adapted for dark vs light)
-    camera.position.set(0, isLightMode ? 5 : 9, isLightMode ? 20 : 23);
+    // Camera framed so the massive 80x80 wave covers the entire screen in all sections
+    camera.position.set(0, isLightMode ? 4 : 7, 24);
     camera.lookAt(0, isLightMode ? 0 : -1.5, 0);
 
     // 2. High-performance WebGL Renderer
@@ -64,17 +64,17 @@ export function ThreeBackground() {
 
     const mouseLight = new THREE.PointLight(
       isLightMode ? 0x0284c7 : 0x38bdf8,
-      isLightMode ? 3.0 : 5.5,
-      30
+      isLightMode ? 3.5 : 5.5,
+      35
     );
-    mouseLight.position.set(0, -2, 5);
+    mouseLight.position.set(0, -1, 5);
     scene.add(mouseLight);
 
-    // 4. Realistic 3D Fluid Wave Mesh
-    const segX = 75;
-    const segY = 75;
-    const planeGeo = new THREE.PlaneGeometry(42, 42, segX, segY);
-    planeGeo.rotateX(-Math.PI / 2.3);
+    // 4. Massive 80x80 3D Fluid Wave Mesh (Covers Entire Viewport in All Sections)
+    const segX = 85;
+    const segY = 85;
+    const planeGeo = new THREE.PlaneGeometry(80, 80, segX, segY);
+    planeGeo.rotateX(-Math.PI / 3.0); // Balanced angle covering top-to-bottom
 
     const posAttr = planeGeo.attributes.position;
     const vertexCount = posAttr.count;
@@ -91,11 +91,11 @@ export function ThreeBackground() {
       transparent: true,
       opacity: 0.96,
       flatShading: true,
-      visible: !isLightMode, // In white mode, disabled to prevent white-on-white washout!
+      visible: !isLightMode, // Disabled in white mode to avoid white wash-out!
     });
 
     const fluidMesh = new THREE.Mesh(planeGeo, planeMat);
-    fluidMesh.position.set(0, isLightMode ? 0 : -6.5, -2);
+    fluidMesh.position.set(0, isLightMode ? -1 : -5, -3);
     scene.add(fluidMesh);
 
     // Dynamic contrast wireframe overlay
@@ -103,23 +103,23 @@ export function ThreeBackground() {
       color: isLightMode ? 0x0284c7 : 0x38bdf8,
       wireframe: true,
       transparent: true,
-      opacity: isLightMode ? 0.85 : 0.14, // Bold high-contrast for white mode, delicate for dark
+      opacity: isLightMode ? 0.82 : 0.14,
     });
     const wireMesh = new THREE.Mesh(planeGeo, wireMat);
     wireMesh.position.copy(fluidMesh.position);
     scene.add(wireMesh);
 
-    // 5. Realistic Fluid Stardust Mist (Floating Ambient Particles)
-    const mistCount = 500;
+    // 5. Full-Viewport Fluid Stardust Mist (Floating Ambient Particles)
+    const mistCount = 600;
     const mistGeo = new THREE.BufferGeometry();
     const mistPositions = new Float32Array(mistCount * 3);
     const mistVelocities = new Float32Array(mistCount * 3);
     const mistColors = new Float32Array(mistCount * 3);
 
     for (let i = 0; i < mistCount; i++) {
-      mistPositions[i * 3] = (Math.random() - 0.5) * 50;
-      mistPositions[i * 3 + 1] = (Math.random() - 0.5) * 35; // Spans entire vertical viewport
-      mistPositions[i * 3 + 2] = (Math.random() - 0.5) * 40;
+      mistPositions[i * 3] = (Math.random() - 0.5) * 65;
+      mistPositions[i * 3 + 1] = (Math.random() - 0.5) * 45; // Spans entire vertical viewport
+      mistPositions[i * 3 + 2] = (Math.random() - 0.5) * 45;
 
       mistVelocities[i * 3] = (Math.random() - 0.5) * 0.015;
       mistVelocities[i * 3 + 1] = (Math.random() - 0.5) * 0.012;
@@ -129,7 +129,7 @@ export function ThreeBackground() {
     mistGeo.setAttribute("position", new THREE.BufferAttribute(mistPositions, 3));
 
     const mistMat = new THREE.PointsMaterial({
-      size: isLightMode ? 0.42 : 0.24,
+      size: isLightMode ? 0.38 : 0.24,
       vertexColors: true,
       transparent: true,
       opacity: isLightMode ? 0.95 : 0.88,
@@ -143,16 +143,16 @@ export function ThreeBackground() {
       isLightMode = document.documentElement.classList.contains("light");
 
       if (isLightMode) {
-        // High-contrast, bold, clearly visible 3D wave for white mode
-        fluidMesh.position.set(0, 0, -2);
-        wireMesh.position.set(0, 0, -2);
+        // High-contrast, bold, full-screen visible 3D wave for white mode
+        fluidMesh.position.set(0, -1, -3);
+        wireMesh.position.set(0, -1, -3);
 
         planeMat.visible = false; // No white reflection wash-out!
 
         wireMat.color.setHex(0x0284c7); // Deep electric cyan
-        wireMat.opacity = 0.85; // Bold and 100% visible!
+        wireMat.opacity = 0.82; // Bold and visible across all sections!
 
-        mistMat.size = 0.42;
+        mistMat.size = 0.38;
         mistMat.opacity = 0.95;
 
         const mc1 = new THREE.Color(0x0284c7);
@@ -169,11 +169,11 @@ export function ThreeBackground() {
         keyLight.intensity = 0;
         fillLight.intensity = 0;
         mouseLight.color.setHex(0x0284c7);
-        mouseLight.intensity = 3.0;
+        mouseLight.intensity = 3.5;
       } else {
         // EXACT black mode that user loved ("in black background animation is good not chnage it")
-        fluidMesh.position.set(0, -6.5, -2);
-        wireMesh.position.set(0, -6.5, -2);
+        fluidMesh.position.set(0, -5, -3);
+        wireMesh.position.set(0, -5, -3);
 
         planeMat.visible = true;
         planeMat.color.setHex(0x030712);
@@ -211,7 +211,6 @@ export function ThreeBackground() {
 
     updateThemeConfig();
 
-    // Observe class change on <html>
     const observer = new MutationObserver(() => {
       updateThemeConfig();
     });
@@ -223,7 +222,7 @@ export function ThreeBackground() {
     // 7. Interactive Cursor Ripple & Wave Physics
     const mouse = { x: 0, y: 0, worldX: 0, worldZ: 0 };
     let targetCameraX = 0;
-    let targetCameraY = isLightMode ? 5 : 9;
+    let targetCameraY = isLightMode ? 4 : 7;
 
     const onMouseMove = (e: MouseEvent) => {
       const normX = (e.clientX / window.innerWidth) * 2 - 1;
@@ -231,8 +230,8 @@ export function ThreeBackground() {
 
       mouse.x = normX;
       mouse.y = normY;
-      mouse.worldX = normX * 18;
-      mouse.worldZ = -normY * 14;
+      mouse.worldX = normX * 22;
+      mouse.worldZ = -normY * 16;
 
       mouseLight.position.x = mouse.worldX;
       mouseLight.position.z = mouse.worldZ + 3;
@@ -248,7 +247,7 @@ export function ThreeBackground() {
 
     window.addEventListener("resize", onResize, { passive: true });
 
-    // 8. Continuous Simulation Loop (60 FPS) with Scroll Integration
+    // 8. Continuous Simulation Loop (60 FPS) with Full-Page Scroll Wave Flow
     let animId: number;
     const startTime = performance.now();
     let scrollY = 0;
@@ -262,8 +261,8 @@ export function ThreeBackground() {
       animId = requestAnimationFrame(animate);
       const time = (performance.now() - startTime) * 0.001;
 
-      // Calculate scroll progress factor
-      const scrollFactor = scrollY * 0.004;
+      // Scroll modulates the wave flow continuously through all sections
+      const scrollFlow = scrollY * 0.003;
 
       // Multi-Harmonic Fluid Swell Equation
       const posArr = posAttr.array as Float32Array;
@@ -273,18 +272,18 @@ export function ThreeBackground() {
         const v = initialPositions[i * 3 + 1];
         const w = initialPositions[i * 3 + 2];
 
-        // Multi-layered ocean wave swell modulated by scroll
-        const wave1 = Math.sin(u * 0.32 + time * 1.5 + scrollFactor) * 1.25;
-        const wave2 = Math.cos(w * 0.28 + time * 1.3) * 1.05;
-        const wave3 = Math.sin((u + w) * 0.22 + time * 1.8) * 0.75;
+        // Wave swell flowing smoothly through all sections
+        const wave1 = Math.sin(u * 0.24 + time * 1.5 + scrollFlow) * 1.35;
+        const wave2 = Math.cos(w * 0.22 + time * 1.3) * 1.1;
+        const wave3 = Math.sin((u + w) * 0.18 + time * 1.8) * 0.8;
 
         // Dynamic mouse wake ripple
         const dx = u - mouse.worldX;
         const dz = w - mouse.worldZ;
         const dist = Math.sqrt(dx * dx + dz * dz);
         let ripple = 0;
-        if (dist < 8.5) {
-          ripple = Math.sin(dist * 1.6 - time * 6.5) * (1 - dist / 8.5) * 1.4;
+        if (dist < 9.5) {
+          ripple = Math.sin(dist * 1.5 - time * 6.5) * (1 - dist / 9.5) * 1.5;
         }
 
         posArr[i * 3 + 1] = v + wave1 + wave2 + wave3 + ripple;
@@ -299,24 +298,23 @@ export function ThreeBackground() {
         mPos[i * 3 + 1] += mistVelocities[i * 3 + 1] + Math.sin(time + i) * 0.006;
         mPos[i * 3 + 2] += mistVelocities[i * 3 + 2];
 
-        if (mPos[i * 3] > 25) mPos[i * 3] = -25;
-        if (mPos[i * 3] < -25) mPos[i * 3] = 25;
-        if (mPos[i * 3 + 1] > 18) mPos[i * 3 + 1] = -18;
-        if (mPos[i * 3 + 1] < -18) mPos[i * 3 + 1] = 18;
-        if (mPos[i * 3 + 2] > 20) mPos[i * 3 + 2] = -20;
-        if (mPos[i * 3 + 2] < -20) mPos[i * 3 + 2] = 20;
+        if (mPos[i * 3] > 32) mPos[i * 3] = -32;
+        if (mPos[i * 3] < -32) mPos[i * 3] = 32;
+        if (mPos[i * 3 + 1] > 22) mPos[i * 3 + 1] = -22;
+        if (mPos[i * 3 + 1] < -22) mPos[i * 3 + 1] = 22;
+        if (mPos[i * 3 + 2] > 22) mPos[i * 3 + 2] = -22;
+        if (mPos[i * 3 + 2] < -22) mPos[i * 3 + 2] = 22;
       }
       mistGeo.attributes.position.needsUpdate = true;
 
-      // Base camera Y adapts to theme
-      const baseCamY = isLightMode ? 5 : 9;
-      const targetYOffset = Math.sin(scrollFactor * 0.5) * 2;
-      targetCameraX += (mouse.x * 2.8 - targetCameraX) * 0.04;
-      targetCameraY += (baseCamY + mouse.y * 1.6 + targetYOffset - targetCameraY) * 0.04;
+      // Smooth camera damping without dipping out of view
+      const baseCamY = isLightMode ? 4 : 7;
+      targetCameraX += (mouse.x * 2.5 - targetCameraX) * 0.04;
+      targetCameraY += (baseCamY + mouse.y * 1.4 - targetCameraY) * 0.04;
 
       camera.position.x = targetCameraX;
       camera.position.y = targetCameraY;
-      camera.lookAt(0, isLightMode ? 0 : -2, 0);
+      camera.lookAt(0, isLightMode ? 0 : -1.5, 0);
 
       renderer.render(scene, camera);
     };
