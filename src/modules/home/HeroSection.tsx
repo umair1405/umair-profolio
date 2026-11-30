@@ -18,11 +18,13 @@ import {
 import { GithubIcon, LinkedinIcon } from "@/components/common/Icons";
 import { motion, AnimatePresence } from "framer-motion";
 import { ParticleCanvas } from "@/components/animations/ParticleCanvas";
+import { Hero3DVisual } from "@/components/animations/Hero3DVisual";
+import { Box } from "lucide-react";
 
 export default function HeroSection() {
   const [roleIndex, setRoleIndex] = useState(0);
   const [copied, setCopied] = useState(false);
-  const [activeTab, setActiveTab] = useState<"architecture" | "api" | "database">("architecture");
+  const [activeTab, setActiveTab] = useState<"3d" | "architecture" | "api" | "database">("3d");
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -260,6 +262,17 @@ export default function HeroSection() {
               {/* Tab Selector */}
               <div className="flex border-b border-white/[0.08] bg-zinc-950/40 text-xs font-mono">
                 <button
+                  onClick={() => setActiveTab("3d")}
+                  className={`flex-1 py-2 px-3 text-center transition-colors flex items-center justify-center gap-1.5 ${
+                    activeTab === "3d"
+                      ? "text-sky-400 bg-white/[0.06] border-b-2 border-sky-400 font-semibold"
+                      : "text-zinc-500 hover:text-zinc-300"
+                  }`}
+                >
+                  <Box className="w-3.5 h-3.5" />
+                  <span>3D View</span>
+                </button>
+                <button
                   onClick={() => setActiveTab("architecture")}
                   className={`flex-1 py-2 px-3 text-center transition-colors ${
                     activeTab === "architecture"
@@ -293,6 +306,12 @@ export default function HeroSection() {
 
               {/* Console Body */}
               <div className="p-5 font-mono text-xs leading-relaxed space-y-4">
+                {activeTab === "3d" && (
+                  <div className="py-2">
+                    <Hero3DVisual />
+                  </div>
+                )}
+
                 {activeTab === "architecture" && (
                   <div className="space-y-3">
                     <div className="p-3 rounded-xl bg-zinc-950 border border-white/[0.06] space-y-2">

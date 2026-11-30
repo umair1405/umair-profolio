@@ -22,13 +22,10 @@ export function AnimatedCounter({
     if (!isInView) return;
 
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReducedMotion) {
-      setDisplayValue(value);
-      return;
-    }
+    const targetDuration = prefersReducedMotion ? 0.01 : duration;
 
     const controls = animate(0, value, {
-      duration,
+      duration: targetDuration,
       ease: [0.16, 1, 0.3, 1],
       onUpdate: (latest) => {
         setDisplayValue(latest);

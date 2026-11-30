@@ -1,10 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { motion, useSpring } from "framer-motion";
 
+const subscribe = () => () => {};
+const getSnapshot = () => true;
+const getServerSnapshot = () => false;
+
 export function CursorGlow() {
-  const [mounted, setMounted] = useState(false);
+  const mounted = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   const [isVisible, setIsVisible] = useState(false);
 
   const springConfig = { damping: 25, stiffness: 180, mass: 0.6 };
@@ -18,12 +22,10 @@ export function CursorGlow() {
 
     if (!isDesktop || prefersReducedMotion) return;
 
-    setMounted(true);
-
     const handleMouseMove = (e: MouseEvent) => {
       cursorX.set(e.clientX - 250);
       cursorY.set(e.clientY - 250);
-      if (!isVisible) setIsVisible(true);
+      setIsVisible(true);
     };
 
     const handleMouseLeave = () => {
@@ -37,7 +39,7 @@ export function CursorGlow() {
       window.removeEventListener("mousemove", handleMouseMove);
       document.removeEventListener("mouseleave", handleMouseLeave);
     };
-  }, [cursorX, cursorY, isVisible]);
+  }, [cursorX, cursorY]);
 
   if (!mounted) return null;
 

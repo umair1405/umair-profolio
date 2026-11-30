@@ -71,7 +71,7 @@ export function SpotlightCard({
         "relative overflow-hidden rounded-2xl bg-zinc-950/80 dark:bg-zinc-950/90 border border-zinc-200 dark:border-white/[0.08] transition-shadow duration-300 hover:shadow-xl hover:shadow-sky-500/5",
         className
       )}
-      {...(props as any)}
+      {...(props as Record<string, unknown>)}
     >
       {/* Radial spotlight effect */}
       <div
