@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "@/components/common/Icons";
 import { motion } from "framer-motion";
+import { ParticleCanvas } from "@/components/animations/ParticleCanvas";
 
 export default function HeroSection() {
   const [copied, setCopied] = useState(false);
@@ -34,6 +35,9 @@ export default function HeroSection() {
       {/* Ambient Radial Glow */}
       <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[48rem] h-[26rem] bg-sky-500/[0.07] blur-[140px] pointer-events-none rounded-full" />
       <div className="absolute top-1/3 right-1/4 w-[32rem] h-[28rem] bg-indigo-500/[0.05] blur-[130px] pointer-events-none rounded-full" />
+
+      {/* Interactive Constellation Particle Canvas */}
+      <ParticleCanvas />
 
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full text-center">
         {/* Availability Badge */}

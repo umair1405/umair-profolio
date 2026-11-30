@@ -14,15 +14,17 @@ export function ThreeBackground() {
       return;
     }
 
+    const isLightMode = document.documentElement.classList.contains("light");
+
     // 1. Scene & Camera setup
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(
-      60,
+      55,
       window.innerWidth / window.innerHeight,
       0.1,
       1000
     );
-    camera.position.z = 28;
+    camera.position.z = 24;
 
     // 2. High performance WebGL Renderer
     const renderer = new THREE.WebGLRenderer({
@@ -31,82 +33,119 @@ export function ThreeBackground() {
       powerPreference: "high-performance",
     });
     renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     container.appendChild(renderer.domElement);
 
-    // 3. 3D Always-Moving Starfield & Cosmic Particle Grid
-    const particleCount = 750;
-    const geometry = new THREE.BufferGeometry();
-    const positions = new Float32Array(particleCount * 3);
-    const velocities = new Float32Array(particleCount * 3);
-    const colors = new Float32Array(particleCount * 3);
+    // 3. Dynamic Wave Particle Mesh (Undulating 3D wave plane)
+    const cols = 36;
+    const rows = 36;
+    const count = cols * rows;
+    const spacing = 1.6;
 
-    const color1 = new THREE.Color(0x38bdf8); // Sky 400
-    const color2 = new THREE.Color(0x818cf8); // Indigo 400
-    const color3 = new THREE.Color(0x06b6d4); // Cyan 400
+    const waveGeo = new THREE.BufferGeometry();
+    const wavePositions = new Float32Array(count * 3);
+    const waveColors = new Float32Array(count * 3);
 
-    for (let i = 0; i < particleCount; i++) {
-      // Spread across deep 3D volume
-      positions[i * 3] = (Math.random() - 0.5) * 70;
-      positions[i * 3 + 1] = (Math.random() - 0.5) * 70;
-      positions[i * 3 + 2] = (Math.random() - 0.5) * 50;
+    // Theme-aware colors: rich electric indigo/cyan for light mode, luminous sky/violet for dark mode
+    const c1 = isLightMode ? new THREE.Color(0x0284c7) : new THREE.Color(0x38bdf8); // Cyan
+    const c2 = isLightMode ? new THREE.Color(0x4f46e5) : new THREE.Color(0x818cf8); // Indigo
+    const c3 = isLightMode ? new THREE.Color(0x7c3aed) : new THREE.Color(0xc084fc); // Purple
 
-      // Gentle continuous drifting velocity
-      velocities[i * 3] = (Math.random() - 0.5) * 0.018;
-      velocities[i * 3 + 1] = (Math.random() - 0.5) * 0.018;
-      velocities[i * 3 + 2] = (Math.random() - 0.5) * 0.022;
+    let pIdx = 0;
+    for (let i = 0; i < cols; i++) {
+      for (let j = 0; j < rows; j++) {
+        const x = (i - cols / 2) * spacing;
+        const z = (j - rows / 2) * spacing;
+        const y = -8; // Positioned below content as an undulating 3D floor
 
-      // Color palette
-      const mixed = i % 3 === 0 ? color1 : i % 3 === 1 ? color2 : color3;
-      colors[i * 3] = mixed.r;
-      colors[i * 3 + 1] = mixed.g;
-      colors[i * 3 + 2] = mixed.b;
+        wavePositions[pIdx * 3] = x;
+        wavePositions[pIdx * 3 + 1] = y;
+        wavePositions[pIdx * 3 + 2] = z;
+
+        const mixed = (i + j) % 3 === 0 ? c1 : (i + j) % 3 === 1 ? c2 : c3;
+        waveColors[pIdx * 3] = mixed.r;
+        waveColors[pIdx * 3 + 1] = mixed.g;
+        waveColors[pIdx * 3 + 2] = mixed.b;
+
+        pIdx++;
+      }
     }
 
-    geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-    geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+    waveGeo.setAttribute("position", new THREE.BufferAttribute(wavePositions, 3));
+    waveGeo.setAttribute("color", new THREE.BufferAttribute(waveColors, 3));
 
-    const material = new THREE.PointsMaterial({
-      size: 0.16,
+    const waveMat = new THREE.PointsMaterial({
+      size: isLightMode ? 0.22 : 0.25,
       vertexColors: true,
       transparent: true,
-      opacity: 0.65,
-      blending: THREE.AdditiveBlending,
+      opacity: isLightMode ? 0.75 : 0.85,
+      blending: THREE.NormalBlending,
     });
 
-    const particles = new THREE.Points(geometry, material);
-    scene.add(particles);
+    const waveMesh = new THREE.Points(waveGeo, waveMat);
+    waveMesh.rotation.x = -Math.PI / 4.2;
+    scene.add(waveMesh);
 
-    // 4. Subtle Ambient 3D Geometric Ring Waves in Deep Background
-    const ringGroup = new THREE.Group();
-    scene.add(ringGroup);
+    // 4. Floating 3D Starfield Nodes (Z-depth particles continuously drifting)
+    const starCount = 300;
+    const starGeo = new THREE.BufferGeometry();
+    const starPositions = new Float32Array(starCount * 3);
+    const starVelocities = new Float32Array(starCount * 3);
+    const starColors = new Float32Array(starCount * 3);
 
-    const ringCount = 3;
-    const rings: THREE.Mesh[] = [];
+    for (let i = 0; i < starCount; i++) {
+      starPositions[i * 3] = (Math.random() - 0.5) * 60;
+      starPositions[i * 3 + 1] = (Math.random() - 0.5) * 50;
+      starPositions[i * 3 + 2] = (Math.random() - 0.5) * 40;
 
-    for (let i = 0; i < ringCount; i++) {
-      const ringGeo = new THREE.TorusGeometry(8 + i * 4.5, 0.03, 16, 120);
-      const ringMat = new THREE.MeshBasicMaterial({
-        color: i === 0 ? 0x38bdf8 : i === 1 ? 0x818cf8 : 0x06b6d4,
-        transparent: true,
-        opacity: 0.1 - i * 0.02,
-      });
-      const ring = new THREE.Mesh(ringGeo, ringMat);
-      ring.rotation.x = Math.PI / (2.2 + i * 0.4);
-      ring.rotation.y = Math.PI / (3 + i * 0.5);
-      ringGroup.add(ring);
-      rings.push(ring);
+      starVelocities[i * 3] = (Math.random() - 0.5) * 0.025;
+      starVelocities[i * 3 + 1] = (Math.random() - 0.5) * 0.025;
+      starVelocities[i * 3 + 2] = (Math.random() - 0.5) * 0.03;
+
+      const sc = i % 2 === 0 ? c1 : c2;
+      starColors[i * 3] = sc.r;
+      starColors[i * 3 + 1] = sc.g;
+      starColors[i * 3 + 2] = sc.b;
     }
 
-    // 5. Mouse Parallax Interactivity
+    starGeo.setAttribute("position", new THREE.BufferAttribute(starPositions, 3));
+    starGeo.setAttribute("color", new THREE.BufferAttribute(starColors, 3));
+
+    const starMat = new THREE.PointsMaterial({
+      size: isLightMode ? 0.24 : 0.28,
+      vertexColors: true,
+      transparent: true,
+      opacity: isLightMode ? 0.65 : 0.8,
+      blending: THREE.NormalBlending,
+    });
+
+    const starField = new THREE.Points(starGeo, starMat);
+    scene.add(starField);
+
+    // 5. Dynamic Constellation Line Connections
+    const lineMat = new THREE.LineBasicMaterial({
+      color: isLightMode ? 0x0284c7 : 0x38bdf8,
+      transparent: true,
+      opacity: isLightMode ? 0.22 : 0.18,
+    });
+
+    const maxLineSegments = 120;
+    const linePositions = new Float32Array(maxLineSegments * 6);
+    const lineGeo = new THREE.BufferGeometry();
+    lineGeo.setAttribute("position", new THREE.BufferAttribute(linePositions, 3));
+
+    const lineMesh = new THREE.LineSegments(lineGeo, lineMat);
+    scene.add(lineMesh);
+
+    // 6. Mouse Parallax & Dynamic Flow
     let mouseX = 0;
     let mouseY = 0;
     let targetX = 0;
     let targetY = 0;
 
     const onMouseMove = (e: MouseEvent) => {
-      mouseX = (e.clientX - window.innerWidth / 2) * 0.0006;
-      mouseY = (e.clientY - window.innerHeight / 2) * 0.0006;
+      mouseX = (e.clientX - window.innerWidth / 2) * 0.0008;
+      mouseY = (e.clientY - window.innerHeight / 2) * 0.0008;
     };
 
     window.addEventListener("mousemove", onMouseMove, { passive: true });
@@ -119,7 +158,7 @@ export function ThreeBackground() {
 
     window.addEventListener("resize", onResize, { passive: true });
 
-    // 6. Continuous 60 FPS Render Loop (Always Moving)
+    // 7. Continuous 60 FPS Render Loop (Always visibly moving)
     let animId: number;
     const clock = new THREE.Clock();
 
@@ -127,42 +166,71 @@ export function ThreeBackground() {
       animId = requestAnimationFrame(animate);
       const time = clock.getElapsedTime();
 
-      // Continuous movement of particles
-      const posArr = geometry.attributes.position.array as Float32Array;
-
-      for (let i = 0; i < particleCount; i++) {
-        // Continuous drifting
-        posArr[i * 3] += velocities[i * 3];
-        posArr[i * 3 + 1] += velocities[i * 3 + 1];
-        posArr[i * 3 + 2] += velocities[i * 3 + 2];
-
-        // Soft boundaries loop
-        if (posArr[i * 3] > 35) posArr[i * 3] = -35;
-        if (posArr[i * 3] < -35) posArr[i * 3] = 35;
-        if (posArr[i * 3 + 1] > 35) posArr[i * 3 + 1] = -35;
-        if (posArr[i * 3 + 1] < -35) posArr[i * 3 + 1] = 35;
-        if (posArr[i * 3 + 2] > 25) posArr[i * 3 + 2] = -25;
-        if (posArr[i * 3 + 2] < -25) posArr[i * 3 + 2] = 25;
+      // Undulate 3D Wave Floor
+      const wavePosArr = waveGeo.attributes.position.array as Float32Array;
+      let idx = 0;
+      for (let i = 0; i < cols; i++) {
+        for (let j = 0; j < rows; j++) {
+          const x = wavePosArr[idx * 3];
+          const z = wavePosArr[idx * 3 + 2];
+          // Dynamic 3D Harmonic Sine & Cosine Wave
+          wavePosArr[idx * 3 + 1] =
+            -6 +
+            Math.sin(x * 0.28 + time * 1.6) * 1.4 +
+            Math.cos(z * 0.28 + time * 1.4) * 1.4;
+          idx++;
+        }
       }
-      geometry.attributes.position.needsUpdate = true;
+      waveGeo.attributes.position.needsUpdate = true;
 
-      // Continuous slow rotation of the 3D particle universe
-      particles.rotation.y = time * 0.025;
-      particles.rotation.x = time * 0.012;
+      // Drift Starfield Nodes
+      const starPosArr = starGeo.attributes.position.array as Float32Array;
+      for (let i = 0; i < starCount; i++) {
+        starPosArr[i * 3] += starVelocities[i * 3];
+        starPosArr[i * 3 + 1] += starVelocities[i * 3 + 1];
+        starPosArr[i * 3 + 2] += starVelocities[i * 3 + 2];
 
-      // Continuous rotation of ambient rings
-      rings.forEach((ring, index) => {
-        ring.rotation.z = time * (0.04 + index * 0.015);
-        ring.rotation.y = time * (0.02 + index * 0.01);
-      });
+        if (starPosArr[i * 3] > 30) starPosArr[i * 3] = -30;
+        if (starPosArr[i * 3] < -30) starPosArr[i * 3] = 30;
+        if (starPosArr[i * 3 + 1] > 25) starPosArr[i * 3 + 1] = -25;
+        if (starPosArr[i * 3 + 1] < -25) starPosArr[i * 3 + 1] = 25;
+        if (starPosArr[i * 3 + 2] > 20) starPosArr[i * 3 + 2] = -20;
+        if (starPosArr[i * 3 + 2] < -20) starPosArr[i * 3 + 2] = 20;
+      }
+      starGeo.attributes.position.needsUpdate = true;
 
-      // Smooth camera parallax damping
-      targetX += (mouseX - targetX) * 0.05;
-      targetY += (mouseY - targetY) * 0.05;
+      // Connect closest stars with lines in real-time
+      const linePosArr = lineGeo.attributes.position.array as Float32Array;
+      let lineIdx = 0;
+      for (let i = 0; i < Math.min(starCount, 70); i++) {
+        for (let j = i + 1; j < Math.min(starCount, 70); j++) {
+          if (lineIdx >= maxLineSegments) break;
+          const dx = starPosArr[i * 3] - starPosArr[j * 3];
+          const dy = starPosArr[i * 3 + 1] - starPosArr[j * 3 + 1];
+          const dz = starPosArr[i * 3 + 2] - starPosArr[j * 3 + 2];
+          const dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
 
-      camera.position.x = targetX * 8;
-      camera.position.y = -targetY * 8;
-      camera.lookAt(scene.position);
+          if (dist < 7.5) {
+            linePosArr[lineIdx * 6] = starPosArr[i * 3];
+            linePosArr[lineIdx * 6 + 1] = starPosArr[i * 3 + 1];
+            linePosArr[lineIdx * 6 + 2] = starPosArr[i * 3 + 2];
+
+            linePosArr[lineIdx * 6 + 3] = starPosArr[j * 3];
+            linePosArr[lineIdx * 6 + 4] = starPosArr[j * 3 + 1];
+            linePosArr[lineIdx * 6 + 5] = starPosArr[j * 3 + 2];
+            lineIdx++;
+          }
+        }
+      }
+      lineGeo.attributes.position.needsUpdate = true;
+
+      // Gentle camera parallax
+      targetX += (mouseX - targetX) * 0.04;
+      targetY += (mouseY - targetY) * 0.04;
+
+      camera.position.x = targetX * 10;
+      camera.position.y = -targetY * 10;
+      camera.lookAt(0, -2, 0);
 
       renderer.render(scene, camera);
     };
@@ -176,16 +244,12 @@ export function ThreeBackground() {
       if (container.contains(renderer.domElement)) {
         container.removeChild(renderer.domElement);
       }
-      geometry.dispose();
-      material.dispose();
-      rings.forEach((ring) => {
-        ring.geometry.dispose();
-        if (Array.isArray(ring.material)) {
-          ring.material.forEach((m) => m.dispose());
-        } else {
-          ring.material.dispose();
-        }
-      });
+      waveGeo.dispose();
+      waveMat.dispose();
+      starGeo.dispose();
+      starMat.dispose();
+      lineGeo.dispose();
+      lineMat.dispose();
       renderer.dispose();
     };
   }, []);
@@ -193,7 +257,7 @@ export function ThreeBackground() {
   return (
     <div
       ref={containerRef}
-      className="fixed inset-0 pointer-events-none z-0 overflow-hidden opacity-75 dark:opacity-90 transition-opacity duration-700"
+      className="fixed inset-0 pointer-events-none z-0 overflow-hidden transition-opacity duration-700"
       aria-hidden="true"
     />
   );
