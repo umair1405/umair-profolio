@@ -14,19 +14,18 @@ export function ThreeBackground() {
       return;
     }
 
-    const isLightMode = document.documentElement.classList.contains("light");
-
-    // 1. Scene & Camera setup
+    // 1. Scene & Camera
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(
-      55,
+      45,
       window.innerWidth / window.innerHeight,
       0.1,
       1000
     );
-    camera.position.z = 24;
+    camera.position.set(0, 9, 23);
+    camera.lookAt(0, -1.5, 0);
 
-    // 2. High performance WebGL Renderer
+    // 2. High-performance WebGL Renderer
     const renderer = new THREE.WebGLRenderer({
       alpha: true,
       antialias: true,
@@ -34,118 +33,155 @@ export function ThreeBackground() {
     });
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
     container.appendChild(renderer.domElement);
 
-    // 3. Dynamic Wave Particle Mesh (Undulating 3D wave plane)
-    const cols = 36;
-    const rows = 36;
-    const count = cols * rows;
-    const spacing = 1.6;
+    // 3. Realistic Scene Lighting
+    let isLightMode = document.documentElement.classList.contains("light");
 
-    const waveGeo = new THREE.BufferGeometry();
-    const wavePositions = new Float32Array(count * 3);
-    const waveColors = new Float32Array(count * 3);
+    const ambientLight = new THREE.AmbientLight(
+      isLightMode ? 0xffffff : 0x0f172a,
+      isLightMode ? 1.8 : 1.4
+    );
+    scene.add(ambientLight);
 
-    // Theme-aware colors: rich electric indigo/cyan for light mode, luminous sky/violet for dark mode
-    const c1 = isLightMode ? new THREE.Color(0x0284c7) : new THREE.Color(0x38bdf8); // Cyan
-    const c2 = isLightMode ? new THREE.Color(0x4f46e5) : new THREE.Color(0x818cf8); // Indigo
-    const c3 = isLightMode ? new THREE.Color(0x7c3aed) : new THREE.Color(0xc084fc); // Purple
+    const keyLight = new THREE.DirectionalLight(
+      isLightMode ? 0x0284c7 : 0x38bdf8,
+      isLightMode ? 3.0 : 3.5
+    );
+    keyLight.position.set(12, 22, 16);
+    scene.add(keyLight);
 
-    let pIdx = 0;
-    for (let i = 0; i < cols; i++) {
-      for (let j = 0; j < rows; j++) {
-        const x = (i - cols / 2) * spacing;
-        const z = (j - rows / 2) * spacing;
-        const y = -8; // Positioned below content as an undulating 3D floor
+    const fillLight = new THREE.DirectionalLight(
+      isLightMode ? 0x6366f1 : 0xa855f7,
+      isLightMode ? 2.0 : 2.5
+    );
+    fillLight.position.set(-16, -10, -10);
+    scene.add(fillLight);
 
-        wavePositions[pIdx * 3] = x;
-        wavePositions[pIdx * 3 + 1] = y;
-        wavePositions[pIdx * 3 + 2] = z;
+    const mouseLight = new THREE.PointLight(
+      isLightMode ? 0x0284c7 : 0x38bdf8,
+      isLightMode ? 4.5 : 5.5,
+      30
+    );
+    mouseLight.position.set(0, -2, 5);
+    scene.add(mouseLight);
 
-        const mixed = (i + j) % 3 === 0 ? c1 : (i + j) % 3 === 1 ? c2 : c3;
-        waveColors[pIdx * 3] = mixed.r;
-        waveColors[pIdx * 3 + 1] = mixed.g;
-        waveColors[pIdx * 3 + 2] = mixed.b;
+    // 4. Realistic 3D Fluid Wave Mesh (Liquid Silk Surface)
+    const segX = 75;
+    const segY = 75;
+    const planeGeo = new THREE.PlaneGeometry(42, 42, segX, segY);
+    planeGeo.rotateX(-Math.PI / 2.3);
 
-        pIdx++;
-      }
+    const posAttr = planeGeo.attributes.position;
+    const vertexCount = posAttr.count;
+    const initialPositions = new Float32Array(vertexCount * 3);
+
+    for (let i = 0; i < vertexCount * 3; i++) {
+      initialPositions[i] = posAttr.array[i];
     }
 
-    waveGeo.setAttribute("position", new THREE.BufferAttribute(wavePositions, 3));
-    waveGeo.setAttribute("color", new THREE.BufferAttribute(waveColors, 3));
-
-    const waveMat = new THREE.PointsMaterial({
-      size: isLightMode ? 0.22 : 0.25,
-      vertexColors: true,
+    const planeMat = new THREE.MeshStandardMaterial({
+      color: isLightMode ? 0xf0f9ff : 0x030712,
+      roughness: isLightMode ? 0.3 : 0.22,
+      metalness: isLightMode ? 0.4 : 0.85,
       transparent: true,
-      opacity: isLightMode ? 0.75 : 0.85,
-      blending: THREE.NormalBlending,
+      opacity: isLightMode ? 0.92 : 0.96,
+      flatShading: true,
     });
 
-    const waveMesh = new THREE.Points(waveGeo, waveMat);
-    waveMesh.rotation.x = -Math.PI / 4.2;
-    scene.add(waveMesh);
+    const fluidMesh = new THREE.Mesh(planeGeo, planeMat);
+    fluidMesh.position.set(0, -6.5, -2);
+    scene.add(fluidMesh);
 
-    // 4. Floating 3D Starfield Nodes (Z-depth particles continuously drifting)
-    const starCount = 300;
-    const starGeo = new THREE.BufferGeometry();
-    const starPositions = new Float32Array(starCount * 3);
-    const starVelocities = new Float32Array(starCount * 3);
-    const starColors = new Float32Array(starCount * 3);
-
-    for (let i = 0; i < starCount; i++) {
-      starPositions[i * 3] = (Math.random() - 0.5) * 60;
-      starPositions[i * 3 + 1] = (Math.random() - 0.5) * 50;
-      starPositions[i * 3 + 2] = (Math.random() - 0.5) * 40;
-
-      starVelocities[i * 3] = (Math.random() - 0.5) * 0.025;
-      starVelocities[i * 3 + 1] = (Math.random() - 0.5) * 0.025;
-      starVelocities[i * 3 + 2] = (Math.random() - 0.5) * 0.03;
-
-      const sc = i % 2 === 0 ? c1 : c2;
-      starColors[i * 3] = sc.r;
-      starColors[i * 3 + 1] = sc.g;
-      starColors[i * 3 + 2] = sc.b;
-    }
-
-    starGeo.setAttribute("position", new THREE.BufferAttribute(starPositions, 3));
-    starGeo.setAttribute("color", new THREE.BufferAttribute(starColors, 3));
-
-    const starMat = new THREE.PointsMaterial({
-      size: isLightMode ? 0.24 : 0.28,
-      vertexColors: true,
-      transparent: true,
-      opacity: isLightMode ? 0.65 : 0.8,
-      blending: THREE.NormalBlending,
-    });
-
-    const starField = new THREE.Points(starGeo, starMat);
-    scene.add(starField);
-
-    // 5. Dynamic Constellation Line Connections
-    const lineMat = new THREE.LineBasicMaterial({
+    // Subtle luminous wireframe overlay
+    const wireMat = new THREE.MeshBasicMaterial({
       color: isLightMode ? 0x0284c7 : 0x38bdf8,
+      wireframe: true,
       transparent: true,
-      opacity: isLightMode ? 0.22 : 0.18,
+      opacity: isLightMode ? 0.18 : 0.14,
+    });
+    const wireMesh = new THREE.Mesh(planeGeo, wireMat);
+    wireMesh.position.copy(fluidMesh.position);
+    scene.add(wireMesh);
+
+    // 5. Realistic Fluid Stardust Mist (Floating Ambient Particles with Fluid Drag)
+    const mistCount = 500;
+    const mistGeo = new THREE.BufferGeometry();
+    const mistPositions = new Float32Array(mistCount * 3);
+    const mistVelocities = new Float32Array(mistCount * 3);
+    const mistColors = new Float32Array(mistCount * 3);
+
+    const updateColors = () => {
+      isLightMode = document.documentElement.classList.contains("light");
+      const mc1 = isLightMode ? new THREE.Color(0x0284c7) : new THREE.Color(0x38bdf8);
+      const mc2 = isLightMode ? new THREE.Color(0x4f46e5) : new THREE.Color(0xa855f7);
+
+      for (let i = 0; i < mistCount; i++) {
+        const c = i % 2 === 0 ? mc1 : mc2;
+        mistColors[i * 3] = c.r;
+        mistColors[i * 3 + 1] = c.g;
+        mistColors[i * 3 + 2] = c.b;
+      }
+      mistGeo.setAttribute("color", new THREE.BufferAttribute(mistColors, 3));
+      mistGeo.attributes.color.needsUpdate = true;
+
+      planeMat.color.setHex(isLightMode ? 0xf0f9ff : 0x030712);
+      wireMat.color.setHex(isLightMode ? 0x0284c7 : 0x38bdf8);
+      ambientLight.color.setHex(isLightMode ? 0xffffff : 0x0f172a);
+      keyLight.color.setHex(isLightMode ? 0x0284c7 : 0x38bdf8);
+      mouseLight.color.setHex(isLightMode ? 0x0284c7 : 0x38bdf8);
+    };
+
+    for (let i = 0; i < mistCount; i++) {
+      mistPositions[i * 3] = (Math.random() - 0.5) * 48;
+      mistPositions[i * 3 + 1] = Math.random() * 22 - 6;
+      mistPositions[i * 3 + 2] = (Math.random() - 0.5) * 38;
+
+      mistVelocities[i * 3] = (Math.random() - 0.5) * 0.015;
+      mistVelocities[i * 3 + 1] = (Math.random() - 0.5) * 0.012;
+      mistVelocities[i * 3 + 2] = (Math.random() - 0.5) * 0.015;
+    }
+
+    mistGeo.setAttribute("position", new THREE.BufferAttribute(mistPositions, 3));
+    updateColors();
+
+    const mistMat = new THREE.PointsMaterial({
+      size: isLightMode ? 0.2 : 0.24,
+      vertexColors: true,
+      transparent: true,
+      opacity: isLightMode ? 0.8 : 0.88,
     });
 
-    const maxLineSegments = 120;
-    const linePositions = new Float32Array(maxLineSegments * 6);
-    const lineGeo = new THREE.BufferGeometry();
-    lineGeo.setAttribute("position", new THREE.BufferAttribute(linePositions, 3));
+    const mistParticles = new THREE.Points(mistGeo, mistMat);
+    scene.add(mistParticles);
 
-    const lineMesh = new THREE.LineSegments(lineGeo, lineMat);
-    scene.add(lineMesh);
+    // 6. Theme Mutation Observer (Real-time responsiveness to dark/light toggles)
+    const observer = new MutationObserver(() => {
+      updateColors();
+    });
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
 
-    // 6. Mouse Parallax & Dynamic Flow
-    let mouseX = 0;
-    let mouseY = 0;
-    let targetX = 0;
-    let targetY = 0;
+    // 7. Interactive Cursor Ripple & Wave Physics
+    const mouse = { x: 0, y: 0, worldX: 0, worldZ: 0 };
+    let targetCameraX = 0;
+    let targetCameraY = 9;
 
     const onMouseMove = (e: MouseEvent) => {
-      mouseX = (e.clientX - window.innerWidth / 2) * 0.0008;
-      mouseY = (e.clientY - window.innerHeight / 2) * 0.0008;
+      const normX = (e.clientX / window.innerWidth) * 2 - 1;
+      const normY = -(e.clientY / window.innerHeight) * 2 + 1;
+
+      mouse.x = normX;
+      mouse.y = normY;
+      mouse.worldX = normX * 18;
+      mouse.worldZ = -normY * 14;
+
+      mouseLight.position.x = mouse.worldX;
+      mouseLight.position.z = mouse.worldZ + 3;
     };
 
     window.addEventListener("mousemove", onMouseMove, { passive: true });
@@ -158,7 +194,7 @@ export function ThreeBackground() {
 
     window.addEventListener("resize", onResize, { passive: true });
 
-    // 7. Continuous 60 FPS Render Loop (Always visibly moving)
+    // 8. Continuous Realistic Simulation Loop (60 FPS)
     let animId: number;
     const clock = new THREE.Clock();
 
@@ -166,70 +202,55 @@ export function ThreeBackground() {
       animId = requestAnimationFrame(animate);
       const time = clock.getElapsedTime();
 
-      // Undulate 3D Wave Floor
-      const wavePosArr = waveGeo.attributes.position.array as Float32Array;
-      let idx = 0;
-      for (let i = 0; i < cols; i++) {
-        for (let j = 0; j < rows; j++) {
-          const x = wavePosArr[idx * 3];
-          const z = wavePosArr[idx * 3 + 2];
-          // Dynamic 3D Harmonic Sine & Cosine Wave
-          wavePosArr[idx * 3 + 1] =
-            -6 +
-            Math.sin(x * 0.28 + time * 1.6) * 1.4 +
-            Math.cos(z * 0.28 + time * 1.4) * 1.4;
-          idx++;
+      // Multi-Harmonic Fluid Swell Equation
+      const posArr = posAttr.array as Float32Array;
+
+      for (let i = 0; i < vertexCount; i++) {
+        const u = initialPositions[i * 3];
+        const v = initialPositions[i * 3 + 1];
+        const w = initialPositions[i * 3 + 2];
+
+        // Multi-layered ocean wave swell
+        const wave1 = Math.sin(u * 0.32 + time * 1.5) * 1.2;
+        const wave2 = Math.cos(w * 0.28 + time * 1.3) * 1.0;
+        const wave3 = Math.sin((u + w) * 0.22 + time * 1.8) * 0.7;
+
+        // Dynamic mouse wake ripple
+        const dx = u - mouse.worldX;
+        const dz = w - mouse.worldZ;
+        const dist = Math.sqrt(dx * dx + dz * dz);
+        let ripple = 0;
+        if (dist < 8.5) {
+          ripple = Math.sin(dist * 1.6 - time * 6.5) * (1 - dist / 8.5) * 1.4;
         }
+
+        posArr[i * 3 + 1] = v + wave1 + wave2 + wave3 + ripple;
       }
-      waveGeo.attributes.position.needsUpdate = true;
+      posAttr.needsUpdate = true;
+      planeGeo.computeVertexNormals();
 
-      // Drift Starfield Nodes
-      const starPosArr = starGeo.attributes.position.array as Float32Array;
-      for (let i = 0; i < starCount; i++) {
-        starPosArr[i * 3] += starVelocities[i * 3];
-        starPosArr[i * 3 + 1] += starVelocities[i * 3 + 1];
-        starPosArr[i * 3 + 2] += starVelocities[i * 3 + 2];
+      // Fluid Mist Motion (Drift & Buoyancy)
+      const mPos = mistGeo.attributes.position.array as Float32Array;
+      for (let i = 0; i < mistCount; i++) {
+        mPos[i * 3] += mistVelocities[i * 3];
+        mPos[i * 3 + 1] += mistVelocities[i * 3 + 1] + Math.sin(time + i) * 0.006;
+        mPos[i * 3 + 2] += mistVelocities[i * 3 + 2];
 
-        if (starPosArr[i * 3] > 30) starPosArr[i * 3] = -30;
-        if (starPosArr[i * 3] < -30) starPosArr[i * 3] = 30;
-        if (starPosArr[i * 3 + 1] > 25) starPosArr[i * 3 + 1] = -25;
-        if (starPosArr[i * 3 + 1] < -25) starPosArr[i * 3 + 1] = 25;
-        if (starPosArr[i * 3 + 2] > 20) starPosArr[i * 3 + 2] = -20;
-        if (starPosArr[i * 3 + 2] < -20) starPosArr[i * 3 + 2] = 20;
+        if (mPos[i * 3] > 24) mPos[i * 3] = -24;
+        if (mPos[i * 3] < -24) mPos[i * 3] = 24;
+        if (mPos[i * 3 + 1] > 16) mPos[i * 3 + 1] = -6;
+        if (mPos[i * 3 + 1] < -6) mPos[i * 3 + 1] = 16;
+        if (mPos[i * 3 + 2] > 20) mPos[i * 3 + 2] = -20;
+        if (mPos[i * 3 + 2] < -20) mPos[i * 3 + 2] = 20;
       }
-      starGeo.attributes.position.needsUpdate = true;
+      mistGeo.attributes.position.needsUpdate = true;
 
-      // Connect closest stars with lines in real-time
-      const linePosArr = lineGeo.attributes.position.array as Float32Array;
-      let lineIdx = 0;
-      for (let i = 0; i < Math.min(starCount, 70); i++) {
-        for (let j = i + 1; j < Math.min(starCount, 70); j++) {
-          if (lineIdx >= maxLineSegments) break;
-          const dx = starPosArr[i * 3] - starPosArr[j * 3];
-          const dy = starPosArr[i * 3 + 1] - starPosArr[j * 3 + 1];
-          const dz = starPosArr[i * 3 + 2] - starPosArr[j * 3 + 2];
-          const dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+      // Camera inertia damping
+      targetCameraX += (mouse.x * 2.8 - targetCameraX) * 0.04;
+      targetCameraY += (9 + mouse.y * 1.6 - targetCameraY) * 0.04;
 
-          if (dist < 7.5) {
-            linePosArr[lineIdx * 6] = starPosArr[i * 3];
-            linePosArr[lineIdx * 6 + 1] = starPosArr[i * 3 + 1];
-            linePosArr[lineIdx * 6 + 2] = starPosArr[i * 3 + 2];
-
-            linePosArr[lineIdx * 6 + 3] = starPosArr[j * 3];
-            linePosArr[lineIdx * 6 + 4] = starPosArr[j * 3 + 1];
-            linePosArr[lineIdx * 6 + 5] = starPosArr[j * 3 + 2];
-            lineIdx++;
-          }
-        }
-      }
-      lineGeo.attributes.position.needsUpdate = true;
-
-      // Gentle camera parallax
-      targetX += (mouseX - targetX) * 0.04;
-      targetY += (mouseY - targetY) * 0.04;
-
-      camera.position.x = targetX * 10;
-      camera.position.y = -targetY * 10;
+      camera.position.x = targetCameraX;
+      camera.position.y = targetCameraY;
       camera.lookAt(0, -2, 0);
 
       renderer.render(scene, camera);
@@ -239,17 +260,17 @@ export function ThreeBackground() {
 
     return () => {
       cancelAnimationFrame(animId);
+      observer.disconnect();
       window.removeEventListener("mousemove", onMouseMove);
       window.removeEventListener("resize", onResize);
       if (container.contains(renderer.domElement)) {
         container.removeChild(renderer.domElement);
       }
-      waveGeo.dispose();
-      waveMat.dispose();
-      starGeo.dispose();
-      starMat.dispose();
-      lineGeo.dispose();
-      lineMat.dispose();
+      planeGeo.dispose();
+      planeMat.dispose();
+      wireMat.dispose();
+      mistGeo.dispose();
+      mistMat.dispose();
       renderer.dispose();
     };
   }, []);
@@ -257,7 +278,7 @@ export function ThreeBackground() {
   return (
     <div
       ref={containerRef}
-      className="fixed inset-0 pointer-events-none z-0 overflow-hidden transition-opacity duration-700"
+      className="fixed inset-0 pointer-events-none z-0 overflow-hidden"
       aria-hidden="true"
     />
   );
