@@ -83,11 +83,11 @@ export function ThreeBackground() {
     }
 
     const planeMat = new THREE.MeshStandardMaterial({
-      color: isLightMode ? 0xf0f9ff : 0x030712,
-      roughness: isLightMode ? 0.3 : 0.22,
-      metalness: isLightMode ? 0.4 : 0.85,
+      color: isLightMode ? 0xe0f2fe : 0x030712,
+      roughness: isLightMode ? 0.35 : 0.22,
+      metalness: isLightMode ? 0.2 : 0.85,
       transparent: true,
-      opacity: isLightMode ? 0.92 : 0.96,
+      opacity: isLightMode ? 0.4 : 0.96,
       flatShading: true,
     });
 
@@ -95,12 +95,12 @@ export function ThreeBackground() {
     fluidMesh.position.set(0, -6.5, -2);
     scene.add(fluidMesh);
 
-    // Subtle luminous wireframe overlay
+    // Dynamic contrast wireframe overlay
     const wireMat = new THREE.MeshBasicMaterial({
       color: isLightMode ? 0x0284c7 : 0x38bdf8,
       wireframe: true,
       transparent: true,
-      opacity: isLightMode ? 0.18 : 0.14,
+      opacity: isLightMode ? 0.48 : 0.14,
     });
     const wireMesh = new THREE.Mesh(planeGeo, wireMat);
     wireMesh.position.copy(fluidMesh.position);
@@ -113,10 +113,17 @@ export function ThreeBackground() {
     const mistVelocities = new Float32Array(mistCount * 3);
     const mistColors = new Float32Array(mistCount * 3);
 
+    const mistMat = new THREE.PointsMaterial({
+      size: isLightMode ? 0.32 : 0.24,
+      vertexColors: true,
+      transparent: true,
+      opacity: isLightMode ? 0.92 : 0.88,
+    });
+
     const updateColors = () => {
       isLightMode = document.documentElement.classList.contains("light");
       const mc1 = isLightMode ? new THREE.Color(0x0284c7) : new THREE.Color(0x38bdf8);
-      const mc2 = isLightMode ? new THREE.Color(0x4f46e5) : new THREE.Color(0xa855f7);
+      const mc2 = isLightMode ? new THREE.Color(0x4338ca) : new THREE.Color(0xa855f7);
 
       for (let i = 0; i < mistCount; i++) {
         const c = i % 2 === 0 ? mc1 : mc2;
@@ -127,8 +134,17 @@ export function ThreeBackground() {
       mistGeo.setAttribute("color", new THREE.BufferAttribute(mistColors, 3));
       mistGeo.attributes.color.needsUpdate = true;
 
-      planeMat.color.setHex(isLightMode ? 0xf0f9ff : 0x030712);
+      // Update materials for light vs dark mode contrast
+      planeMat.color.setHex(isLightMode ? 0xe0f2fe : 0x030712);
+      planeMat.opacity = isLightMode ? 0.4 : 0.96;
+      planeMat.metalness = isLightMode ? 0.2 : 0.85;
+
       wireMat.color.setHex(isLightMode ? 0x0284c7 : 0x38bdf8);
+      wireMat.opacity = isLightMode ? 0.48 : 0.14;
+
+      mistMat.size = isLightMode ? 0.32 : 0.24;
+      mistMat.opacity = isLightMode ? 0.92 : 0.88;
+
       ambientLight.color.setHex(isLightMode ? 0xffffff : 0x0f172a);
       keyLight.color.setHex(isLightMode ? 0x0284c7 : 0x38bdf8);
       mouseLight.color.setHex(isLightMode ? 0x0284c7 : 0x38bdf8);
@@ -146,13 +162,6 @@ export function ThreeBackground() {
 
     mistGeo.setAttribute("position", new THREE.BufferAttribute(mistPositions, 3));
     updateColors();
-
-    const mistMat = new THREE.PointsMaterial({
-      size: isLightMode ? 0.2 : 0.24,
-      vertexColors: true,
-      transparent: true,
-      opacity: isLightMode ? 0.8 : 0.88,
-    });
 
     const mistParticles = new THREE.Points(mistGeo, mistMat);
     scene.add(mistParticles);
