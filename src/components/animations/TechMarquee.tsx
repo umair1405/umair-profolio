@@ -33,10 +33,10 @@ const techItems = [
 
 export function TechMarquee() {
   return (
-    <div className="relative w-full py-8 overflow-hidden border-y border-zinc-200 dark:border-white/[0.06] bg-zinc-50/50 dark:bg-black/40 backdrop-blur-md">
+    <div className="relative w-full py-7 overflow-hidden border-y border-white/[0.08] bg-black/60 backdrop-blur-md">
       {/* Subtle edge fades */}
-      <div className="pointer-events-none absolute left-0 top-0 bottom-0 w-24 md:w-40 bg-gradient-to-r from-white dark:from-black to-transparent z-10" />
-      <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-24 md:w-40 bg-gradient-to-l from-white dark:from-black to-transparent z-10" />
+      <div className="pointer-events-none absolute left-0 top-0 bottom-0 w-24 md:w-40 bg-gradient-to-r from-black to-transparent z-10" />
+      <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-24 md:w-40 bg-gradient-to-l from-black to-transparent z-10" />
 
       <div className="flex select-none">
         <motion.div
@@ -46,20 +46,20 @@ export function TechMarquee() {
             duration: 32,
             repeat: Infinity,
           }}
-          className="flex flex-shrink-0 items-center gap-6 pr-6"
+          className="flex flex-shrink-0 items-center gap-4 pr-4"
         >
           {[...techItems, ...techItems].map((item, idx) => {
             const Icon = item.icon;
             return (
               <div
                 key={idx}
-                className="group flex items-center gap-3 px-5 py-2.5 rounded-full border border-zinc-200 dark:border-white/[0.08] bg-white/70 dark:bg-zinc-900/60 backdrop-blur-sm transition-all duration-300 hover:border-sky-500/50 hover:bg-sky-500/[0.05] hover:scale-105"
+                className="group flex items-center gap-2.5 px-4 py-2 rounded-full border border-white/[0.08] bg-zinc-950/80 backdrop-blur-sm transition-all duration-300 hover:border-sky-500/50 hover:bg-sky-500/[0.08] hover:scale-105"
               >
                 <Icon
-                  size={16}
+                  size={15}
                   className={`${item.color} transition-transform duration-300 group-hover:rotate-12`}
                 />
-                <span className="text-xs font-mono font-medium tracking-wide text-zinc-700 dark:text-zinc-300 group-hover:text-sky-400">
+                <span className="text-xs font-mono font-medium tracking-wide text-zinc-300 group-hover:text-white">
                   {item.name}
                 </span>
               </div>
