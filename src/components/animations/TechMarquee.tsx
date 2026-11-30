@@ -33,10 +33,10 @@ const techItems = [
 
 export function TechMarquee() {
   return (
-    <div className="relative w-full py-7 overflow-hidden border-y border-white/[0.08] bg-black/20 backdrop-blur-[2px]">
+    <div className="relative w-full py-7 overflow-hidden border-y border-zinc-200/60 dark:border-white/[0.08] bg-white/40 dark:bg-black/20 backdrop-blur-[2px]">
       {/* Subtle edge fades */}
-      <div className="pointer-events-none absolute left-0 top-0 bottom-0 w-24 md:w-40 bg-gradient-to-r from-black/80 to-transparent z-10" />
-      <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-24 md:w-40 bg-gradient-to-l from-black/80 to-transparent z-10" />
+      <div className="pointer-events-none absolute left-0 top-0 bottom-0 w-24 md:w-40 bg-gradient-to-r from-white/90 dark:from-black/80 to-transparent z-10" />
+      <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-24 md:w-40 bg-gradient-to-l from-white/90 dark:from-black/80 to-transparent z-10" />
 
       <div className="flex select-none">
         <motion.div
@@ -53,13 +53,13 @@ export function TechMarquee() {
             return (
               <div
                 key={idx}
-                className="group flex items-center gap-2.5 px-4 py-2 rounded-full border border-white/[0.08] bg-zinc-950/80 backdrop-blur-sm transition-all duration-300 hover:border-sky-500/50 hover:bg-sky-500/[0.08] hover:scale-105"
+                className="group flex items-center gap-2.5 px-4 py-2 rounded-full border border-zinc-200 dark:border-white/[0.08] bg-white/80 dark:bg-zinc-950/80 backdrop-blur-sm transition-all duration-300 hover:border-sky-500/50 hover:bg-sky-500/[0.08] hover:scale-105 shadow-xs"
               >
                 <Icon
                   size={15}
                   className={`${item.color} transition-transform duration-300 group-hover:rotate-12`}
                 />
-                <span className="text-xs font-mono font-medium tracking-wide text-zinc-300 group-hover:text-white">
+                <span className="text-xs font-mono font-medium tracking-wide text-zinc-700 dark:text-zinc-300 group-hover:text-sky-600 dark:group-hover:text-white">
                   {item.name}
                 </span>
               </div>

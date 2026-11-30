@@ -92,7 +92,7 @@ export function ThreeBackground() {
     });
 
     const fluidMesh = new THREE.Mesh(planeGeo, planeMat);
-    fluidMesh.position.set(0, -6.5, -2);
+    fluidMesh.position.set(0, isLightMode ? -3.8 : -6.5, -2);
     scene.add(fluidMesh);
 
     // Dynamic contrast wireframe overlay
@@ -122,6 +122,11 @@ export function ThreeBackground() {
 
     const updateColors = () => {
       isLightMode = document.documentElement.classList.contains("light");
+
+      // In white mode, raise the wave mesh so it is clearly visible in the hero as well as below
+      fluidMesh.position.y = isLightMode ? -3.8 : -6.5;
+      wireMesh.position.y = fluidMesh.position.y;
+
       const mc1 = isLightMode ? new THREE.Color(0x0284c7) : new THREE.Color(0x38bdf8);
       const mc2 = isLightMode ? new THREE.Color(0x4338ca) : new THREE.Color(0xa855f7);
 
