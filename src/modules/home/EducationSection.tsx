@@ -1,7 +1,7 @@
 "use client";
 
 import { educationData, certificationsData } from "@/config/portfolio";
-import { GraduationCap, Award, ShieldCheck, Calendar, MapPin } from "lucide-react";
+import { GraduationCap, Award, ShieldCheck, Calendar, MapPin, ExternalLink } from "lucide-react";
 import { SpotlightCard } from "@/components/ui/SpotlightCard";
 import { AnimatedCounter } from "@/components/animations/AnimatedCounter";
 import { motion } from "framer-motion";
@@ -135,16 +135,29 @@ export default function EducationSection() {
                       </div>
                     </div>
 
-                    <div className="pt-2 border-t border-white/[0.04] flex items-center justify-between text-xs font-mono text-zinc-400">
+                    <div className="pt-2 border-t border-white/[0.04] flex items-center justify-between gap-2 text-xs font-mono text-zinc-400">
                       <span className="flex items-center gap-1 text-zinc-500">
                         <Calendar className="w-3.5 h-3.5 text-sky-400" />
                         {cert.issueDate}
                       </span>
-                      {cert.duration && (
-                        <span className="px-2 py-0.5 rounded bg-white/[0.04] text-zinc-300 border border-white/[0.06]">
-                          {cert.duration} Curriculum
-                        </span>
-                      )}
+                      <div className="flex items-center gap-2">
+                        {cert.duration && (
+                          <span className="px-2 py-0.5 rounded bg-white/[0.04] text-zinc-300 border border-white/[0.06]">
+                            {cert.duration}
+                          </span>
+                        )}
+                        {cert.credentialUrl && (
+                          <a
+                            href={cert.credentialUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded bg-sky-500/10 text-sky-400 border border-sky-500/20 hover:bg-sky-500/20 transition-colors"
+                          >
+                            <span>Credly</span>
+                            <ExternalLink className="w-3 h-3" />
+                          </a>
+                        )}
+                      </div>
                     </div>
                   </SpotlightCard>
                 </motion.div>

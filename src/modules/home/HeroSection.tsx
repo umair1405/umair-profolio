@@ -159,7 +159,7 @@ export default function HeroSection() {
             ) : (
               <>
                 <Copy className="w-3.5 h-3.5 text-zinc-400" />
-                <span>umairansari1405@gmail.com</span>
+                <span>{personalInfo.email}</span>
               </>
             )}
           </button>
